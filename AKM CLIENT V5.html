@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-title">AKM CLIENT // Workspace</title>
+  <link id="page-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><radialGradient id='g' cx='50%25' cy='50%25' r='65%25'><stop offset='0%25' stop-color='%23021a16'/><stop offset='55%25' stop-color='%23087f6c'/><stop offset='100%25' stop-color='%2318f2d8'/></radialGradient></defs><rect width='100' height='100' rx='18' fill='url(%23g)'/><text x='50' y='62' font-family='sans-serif' font-weight='800' font-size='34' fill='%2318f2d8' text-anchor='middle' letter-spacing='-1'>AKM</text></svg>" />
+
+  <!-- Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- External Libraries (CDN Only) -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+
+  <style>
+    /* ==========================================================================
+       1. THEME TOKENS & VARIABLES
+       ========================================================================== */
+    body.theme-slate {
+      --bg-base: #0a0b0e;
+      --bg-surface: #111318;
+      --bg-elevated: #171a21;
+      --bg-glass: rgba(23, 26, 33, 0.72);
+      --border-subtle: rgba(255, 255, 255, 0.07);
+      --border-strong: rgba(255, 255, 255, 0.14);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --accent-primary: #14b8a6;
+      --accent-hover: #0d9488;
+      --accent-glow: rgba(24, 242, 216, 0.22);
+    }
+
+    body.theme-midnight {
+      --bg-base: #000000;
+      --bg-surface: #080808;
+      --bg-elevated: #121212;
+      --bg-glass: rgba(10, 10, 10, 0.85);
+      --border-subtle: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.2);
+      --text-primary: #ffffff;
+      --text-secondary: #a1a1aa;
+      --text-muted: #71717a;
+      --accent-primary: #18f2d8;
+      --accent-hover: #0d9488;
+      --accent-glow: rgba(24, 242, 216, 0.28);
+    }
+
+    body.theme-light {
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-elevated: #f1f5f9;
+      --bg-glass: rgba(255, 255, 255, 0.85);
+      --border-subtle: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #94a3b8;
+      --accent-primary: #0d9488;
+      --accent-hover: #0f766e;
+      --accent-glow: rgba(13, 148, 136, 0.2);
+    }
+
+    :root {
+      --status-online: #10b981;
+      --status-warn: #f59e0b;
+      --status-danger: #ef4444;
+      --sidebar-width: 240px;
+      --sidebar-collapsed: 68px;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.25); border-radius: 3px; }
+
+    /* ==========================================================================
+       2. SIDEBAR NAVIGATION & CUSTOM AKM LOGO
+       ========================================================================== */
+    #sidebar {
+      width: var(--sidebar-width);
+      background: var(--bg-surface);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px 12px;
+      transition: width 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
+      z-index: 20;
+      user-select: none;
+    }
+
+    #sidebar.collapsed { width: var(--sidebar-collapsed); }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 6px 20px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 16px;
+    }
+
+    .brand-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      color: var(--text-primary);
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      min-width: 36px;
+      border-radius: 8px;
+      background: radial-gradient(circle at center, #021411 18%, #065f52 62%, #18f2d8 100%);
+      border: 1px solid rgba(24, 242, 216, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 14px rgba(24, 242, 216, 0.28);
+      overflow: hidden;
+    }
+
+    #sidebar.collapsed .brand-text,
+    #sidebar.collapsed .nav-label,
+    #sidebar.collapsed .shortcut-hint { display: none; }
+
+    #sidebar.collapsed .brand-header { justify-content: center; padding: 4px 0 20px; }
+    #sidebar.collapsed #toggle-sidebar-btn { display: none; }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text-secondary);
+      border-radius: var(--radius-sm);
+      padding: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+    }
+
+    .icon-btn:hover { background: rgba(128, 128, 128, 0.15); color: var(--text-primary); }
+
+    .nav-group { display: flex; flex-direction: column; gap: 4px; }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: var(--transition);
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    .nav-item:hover { background: rgba(128, 128, 128, 0.1); color: var(--text-primary); }
+    .nav-item.active { background: rgba(24, 242, 216, 0.12); color: var(--accent-primary); border-color: rgba(24, 242, 216, 0.28); }
+
+    .nav-left { display: flex; align-items: center; gap: 12px; }
+
+    .shortcut-hint {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      color: var(--text-muted);
+      background: rgba(128, 128, 128, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .sidebar-footer { display: flex; flex-direction: column; gap: 8px; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+    .panic-btn { background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.25); color: #f87171; }
+    .panic-btn:hover { background: rgba(239, 68, 68, 0.2); color: #fca5a5; }
+
+    /* ==========================================================================
+       3. MAIN WORKSPACE CONTAINER & VIEWS
+       ========================================================================== */
+    #main-workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      overflow: hidden;
+      position: relative;
+      background: radial-gradient(circle at 50% 0%, var(--accent-glow), transparent 60%);
+    }
+
+    .view-section { display: none !important; flex: 1; height: 100%; overflow-y: auto; }
+    .view-section.active { display: flex !important; flex-direction: column; animation: fadeIn 0.2s ease-out; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* DASHBOARD */
+    .dashboard-container { max-width: 960px; width: 100%; margin: 0 auto; padding: 48px 24px; display: flex; flex-direction: column; gap: 24px; }
+    
+    .testing-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(239, 68, 68, 0.2));
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--status-warn);
+      padding: 14px 20px;
+      border-radius: var(--radius-lg);
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.05em;
+      text-align: center;
+      box-shadow: 0 4px 20px rgba(245, 158, 11, 0.15);
+      animation: pulseBanner 2s infinite ease-in-out;
+    }
+    @keyframes pulseBanner {
+      0%, 100% { border-color: rgba(245, 158, 11, 0.4); }
+      50% { border-color: rgba(239, 68, 68, 0.7); }
+    }
+
+    .dash-hero { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 16px; }
+    .dash-greeting h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+    .dash-greeting p { color: var(--text-secondary); font-size: 14px; }
+    .dash-clock { text-align: right; font-family: 'JetBrains Mono', monospace; }
+    .clock-time { font-size: 26px; font-weight: 600; color: var(--text-primary); }
+    .clock-date { font-size: 12px; color: var(--text-muted); }
+
+    .search-hub-card {
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+    }
+
+    .search-bar-wrapper {
+      display: flex;
+      align-items: center;
+      background: var(--bg-base);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 6px 12px;
+      gap: 10px;
+      transition: var(--transition);
+    }
+
+    .search-bar-wrapper:focus-within { border-color: var(--accent-primary); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .search-bar-wrapper input { flex: 1; background: transparent; border: none; color: var(--text-primary); font-size: 15px; padding: 8px 4px; outline: none; font-family: inherit; }
+
+    .engine-select {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .primary-btn {
+      background: var(--accent-primary);
+      color: #041311;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 8px 16px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: var(--transition);
+    }
+    body.theme-light .primary-btn { color: #ffffff; }
+    .primary-btn:hover { background: var(--accent-hover); }
+
+    .quick-links-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; margin-top: 18px; }
+    .quick-chip {
+      display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+      background: rgba(128, 128, 128, 0.06); border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md); color: var(--text-secondary); font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: var(--transition);
+    }
+    .quick-chip:hover { background: rgba(128, 128, 128, 0.12); border-color: var(--border-strong); color: var(--text-primary); transform: translateY(-1px); }
+
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .stat-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .stat-header { display: flex; align-items: center; justify-content: space-between; color: var(--text-secondary); font-size: 13px; font-weight: 500; }
+    .stat-value { font-size: 20px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--status-online); box-shadow: 0 0 8px var(--status-online); }
+    .status-dot.testing { background: var(--status-warn); box-shadow: 0 0 8px var(--status-warn); }
+
+    /* BROWSER */
+    #view-browser { overflow: hidden; }
+    .browser-tabs-bar { display: flex; align-items: center; background: var(--bg-base); padding: 8px 12px 0; gap: 6px; border-bottom: 1px solid var(--border-subtle); overflow-x: auto; }
+    .b-tab {
+      display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-surface);
+      border: 1px solid var(--border-subtle); border-bottom: none; border-radius: 8px 8px 0 0;
+      font-size: 12.5px; color: var(--text-secondary); cursor: pointer; max-width: 200px; min-width: 120px; transition: var(--transition);
+    }
+    .b-tab.active { background: var(--bg-elevated); color: var(--text-primary); border-color: var(--border-strong); }
+    .b-tab-title { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .b-tab-close { opacity: 0.6; border-radius: 4px; padding: 2px; }
+    .b-tab-close:hover { opacity: 1; background: rgba(128, 128, 128, 0.2); }
+
+    .browser-toolbar { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--bg-elevated); border-bottom: 1px solid var(--border-subtle); }
+    .url-bar-container { flex: 1; display: flex; align-items: center; background: var(--bg-base); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 4px 10px; gap: 8px; }
+    .url-bar-container:focus-within { border-color: var(--accent-primary); }
+    .url-bar-container input { flex: 1; background: transparent; border: none; color: var(--text-primary); font-size: 13px; font-family: 'JetBrains Mono', monospace; outline: none; }
+    .proxy-badge { font-size: 11px; padding: 2px 6px; border-radius: 4px; background: rgba(24, 242, 216, 0.15); color: var(--accent-primary); border: 1px solid rgba(24, 242, 216, 0.3); cursor: pointer; white-space: nowrap; }
+    .proxy-badge.off { background: rgba(128, 128, 128, 0.1); color: var(--text-muted); border-color: var(--border-subtle); }
+
+    .browser-viewport { flex: 1; position: relative; background: #fff; }
+    .browser-frame { width: 100%; height: 100%; border: none; display: none; }
+    .browser-frame.active { display: block; }
+    .browser-notice { background: var(--bg-surface); color: var(--text-secondary); font-size: 12px; padding: 6px 14px; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; }
+
+    /* YOUTUBE HUB */
+    #view-youtube { overflow-y: auto; padding-bottom: 36px; }
+    .yt-card { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); overflow: hidden; transition: var(--transition); display: flex; flex-direction: column; }
+    .yt-card:hover { border-color: var(--border-strong); transform: translateY(-2px); }
+    .yt-frame-wrap { position: relative; width: 100%; padding-top: 56.25%; background: #000; }
+    .yt-frame-wrap iframe, .yt-frame-wrap img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; object-fit: cover; }
+    .yt-play-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; opacity: 0; transition: var(--transition); cursor: pointer; }
+    .yt-card:hover .yt-play-overlay { opacity: 1; }
+    .yt-card-body { padding: 12px 14px; font-size: 13.5px; font-weight: 600; display: flex; flex-direction: column; gap: 4px; }
+    .yt-channel { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+    .yt-chip { padding: 5px 12px; border-radius: 99px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); color: var(--text-secondary); font-size: 12px; cursor: pointer; transition: var(--transition); }
+    .yt-chip:hover { border-color: var(--accent-primary); color: var(--text-primary); }
+
+    /* NOTES SECTION */
+    .notes-container { max-width: 900px; width: 100%; margin: 28px auto; padding: 0 24px; display: flex; flex-direction: column; gap: 16px; flex: 1; }
+    .notes-card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 20px; display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 420px; }
+    .notes-textarea {
+      width: 100%;
+      flex: 1;
+      background: var(--bg-base);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      color: var(--text-primary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13.5px;
+      line-height: 1.6;
+      resize: none;
+      outline: none;
+    }
+    .notes-textarea:focus { border-color: var(--accent-primary); box-shadow: 0 0 0 3px var(--accent-glow); }
+
+    /* LIVE CHAT */
+    #view-chat { flex-direction: row; overflow: hidden; }
+    .chat-sidebar { width: 260px; background: var(--bg-surface); border-right: 1px solid var(--border-subtle); padding: 16px; display: flex; flex-direction: column; gap: 16px; }
+    .chat-panel-box { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+    .input-field { width: 100%; background: var(--bg-base); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); padding: 8px 10px; color: var(--text-primary); font-size: 13px; outline: none; }
+    .input-field:focus { border-color: var(--accent-primary); }
+    .chat-main { flex: 1; display: flex; flex-direction: column; background: var(--bg-base); }
+    .chat-header { padding: 14px 20px; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; background: var(--bg-surface); }
+    .chat-messages { flex: 1; padding: 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+    .msg-bubble { max-width: 72%; padding: 10px 14px; border-radius: var(--radius-md); background: var(--bg-elevated); border: 1px solid var(--border-subtle); font-size: 13.5px; line-height: 1.45; align-self: flex-start; }
+    .msg-bubble.self { align-self: flex-end; background: rgba(24, 242, 216, 0.14); border-color: rgba(24, 242, 216, 0.35); }
+    .msg-bubble.system { align-self: center; background: transparent; border: none; color: var(--text-muted); font-size: 12px; padding: 4px; }
+    .msg-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+    .chat-input-bar { padding: 14px 20px; border-top: 1px solid var(--border-subtle); background: var(--bg-surface); display: flex; gap: 10px; }
+
+    /* AI ASSISTANT */
+    #view-ai { overflow: hidden; }
+    .ai-header { padding: 14px 24px; border-bottom: 1px solid var(--border-subtle); background: var(--bg-surface); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .ai-messages { flex: 1; overflow-y: auto; padding: 24px; display: flex; flex-direction: column; gap: 20px; max-width: 860px; width: 100%; margin: 0 auto; }
+    .ai-msg { display: flex; gap: 14px; line-height: 1.6; font-size: 14.5px; }
+    .ai-avatar { width: 30px; height: 30px; min-width: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; background: var(--bg-elevated); border: 1px solid var(--border-strong); font-size: 12px; font-weight: 600; }
+    .ai-avatar.bot { background: rgba(24, 242, 216, 0.15); border-color: rgba(24, 242, 216, 0.35); color: var(--accent-primary); }
+    .ai-content { flex: 1; overflow-x: auto; }
+    .ai-content pre { background: #0d1117; border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 12px; margin: 10px 0; overflow-x: auto; font-family: 'JetBrains Mono', monospace; font-size: 13px; color: #f8fafc; }
+    .ai-content code { font-family: 'JetBrains Mono', monospace; background: rgba(128, 128, 128, 0.15); padding: 2px 5px; border-radius: 4px; font-size: 13px; }
+    .ai-content pre code { background: transparent; padding: 0; }
+    .ai-input-wrapper { max-width: 860px; width: 100%; margin: 0 auto; padding: 16px 24px 24px; }
+    .ai-input-box { display: flex; flex-direction: column; gap: 8px; background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 10px 14px; transition: var(--transition); }
+    .ai-input-box:focus-within { border-color: var(--accent-primary); box-shadow: 0 0 0 3px var(--accent-glow); }
+    .ai-input-row { display: flex; align-items: flex-end; gap: 10px; width: 100%; }
+    .ai-input-box textarea { flex: 1; background: transparent; border: none; color: var(--text-primary); font-family: inherit; font-size: 14px; resize: none; max-height: 150px; outline: none; line-height: 1.4; }
+    
+    /* Attachment Preview */
+    .attachment-preview-container { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+    .attachment-thumb { position: relative; width: 64px; height: 64px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border-strong); background: var(--bg-base); }
+    .attachment-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .attachment-thumb .remove-img { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.7); color: #fff; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+
+    /* SETTINGS MODAL */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 100; }
+    .modal-backdrop.open { display: flex; }
+    .modal-card { background: var(--bg-surface); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); width: 100%; max-width: 480px; padding: 24px; display: flex; flex-direction: column; gap: 16px; box-shadow: 0 24px 48px rgba(0, 0, 0, 0.5); max-height: 90vh; overflow-y: auto; }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group label { font-size: 12.5px; font-weight: 500; color: var(--text-secondary); }
+
+    /* PANIC MODE */
+    #panic-screen { display: none; position: fixed; inset: 0; background: #f8f9fa; color: #202124; z-index: 9999; flex-direction: column; font-family: 'Arial', sans-serif; }
+    #panic-screen.active { display: flex; }
+    .gdocs-topbar { background: #fff; border-bottom: 1px solid #dadce0; padding: 10px 20px; display: flex; align-items: center; justify-content: space-between; }
+    .gdocs-title-area { display: flex; align-items: center; gap: 12px; }
+    .gdocs-doc-icon { width: 34px; height: 34px; background: #4285f4; border-radius: 4px; color: #fff; display: flex; align-items: center; justify-content: center; font-weight: bold; font-size: 18px; }
+    .gdocs-menu { display: flex; gap: 14px; font-size: 13px; color: #5f6368; margin-top: 2px; }
+    .gdocs-toolbar { background: #edf2fa; margin: 8px 16px; padding: 6px 16px; border-radius: 20px; font-size: 13px; color: #444746; display: flex; gap: 18px; }
+    .gdocs-canvas { flex: 1; overflow-y: auto; padding: 24px; display: flex; justify-content: center; }
+    .gdocs-paper { background: #fff; width: 816px; min-height: 1056px; padding: 72px 84px; box-shadow: 0 1px 3px rgba(60, 64, 67, 0.3); line-height: 1.65; font-size: 11pt; font-family: 'Times New Roman', serif; outline: none; }
+  </style>
+</head>
+<body class="theme-slate">
+
+  <!-- SIDEBAR -->
+  <aside id="sidebar">
+    <div>
+      <div class="brand-header">
+        <div class="brand-logo" onclick="toggleSidebar()" style="cursor:pointer;" title="Toggle Sidebar">
+          <div class="brand-icon">
+            <svg viewBox="0 0 120 52" width="32" height="16" xmlns="http://www.w3.org/2000/svg">
+              <g fill="#18f2d8">
+                <!-- Letter A -->
+                <path d="M8 46 L23 6 L29 6 L44 46 L37.5 46 L34 36 L18 36 L14.5 46 Z M20 30 L32 30 L26 13 Z"/>
+                <!-- Letter K -->
+                <path d="M47 6 L53 6 L53 24 L69 6 L77 6 L60 25 L78 46 L70 46 L53 26.5 L53 46 L47 46 Z"/>
+                <!-- Letter M -->
+                <path d="M80 46 L80 6 L86.5 6 L97 29 L107.5 6 L114 6 L114 46 L108 46 L108 18 L99 37 L95 37 L86 18 L86 46 Z"/>
+              </g>
+            </svg>
+          </div>
+          <span class="brand-text">AKM CLIENT</span>
+        </div>
+        <button id="toggle-sidebar-btn" class="icon-btn" onclick="toggleSidebar()" title="Collapse Sidebar">
+          <i data-lucide="panel-left-close" style="width:16px; height:16px;"></i>
+        </button>
+      </div>
+
+      <nav class="nav-group">
+        <div class="nav-item active" data-tab="dashboard" onclick="switchTab('dashboard')">
+          <div class="nav-left">
+            <i data-lucide="layout-dashboard" style="width:18px; height:18px;"></i>
+            <span class="nav-label">Dashboard</span>
+          </div>
+          <span class="shortcut-hint">Alt+1</span>
+        </div>
+
+        <div class="nav-item" data-tab="browser" onclick="switchTab('browser')">
+          <div class="nav-left">
+            <i data-lucide="globe" style="width:18px; height:18px;"></i>
+            <span class="nav-label">Web Browser</span>
+          </div>
+          <span class="shortcut-hint">Alt+2</span>
+        </div>
+
+        <div class="nav-item" data-tab="youtube" onclick="switchTab('youtube')">
+          <div class="nav-left">
+            <!-- Custom YouTube Play Badge SVG Icon -->
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" style="min-width:18px;">
+              <rect x="2" y="4" width="20" height="16" rx="4" fill="#ef4444"/>
+              <polygon points="10,8.5 16,12 10,15.5" fill="#ffffff"/>
+            </svg>
+            <span class="nav-label">YouTube Hub</span>
+          </div>
+          <span class="shortcut-hint">Alt+3</span>
+        </div>
+
+        <div class="nav-item" data-tab="chat" onclick="switchTab('chat')">
+          <div class="nav-left">
+            <i data-lucide="messages-square" style="width:18px; height:18px;"></i>
+            <span class="nav-label">Live Chat</span>
+          </div>
+          <span class="shortcut-hint">Alt+4</span>
+        </div>
+
+        <div class="nav-item" data-tab="ai" onclick="switchTab('ai')">
+          <div class="nav-left">
+            <i data-lucide="sparkles" style="width:18px; height:18px;"></i>
+            <span class="nav-label">AI Assistant</span>
+          </div>
+          <span class="shortcut-hint">Alt+5</span>
+        </div>
+
+        <div class="nav-item" data-tab="notes" onclick="switchTab('notes')">
+          <div class="nav-left">
+            <i data-lucide="file-text" style="width:18px; height:18px;"></i>
+            <span class="nav-label">Notes</span>
+          </div>
+          <span class="shortcut-hint">Alt+6</span>
+        </div>
+      </nav>
+    </div>
+
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="cycleTheme()" title="Quick Cycle Theme">
+        <div class="nav-left">
+          <i data-lucide="palette" style="width:18px; height:18px;"></i>
+          <span class="nav-label">Toggle Theme</span>
+        </div>
+      </div>
+
+      <div class="nav-item" onclick="openSettings()">
+        <div class="nav-left">
+          <i data-lucide="sliders-horizontal" style="width:18px; height:18px;"></i>
+          <span class="nav-label">Settings & Keys</span>
+        </div>
+      </div>
+
+      <div class="nav-item panic-btn" onclick="togglePanicMode()" title="Instant Disguise (Press ~ or Esc)">
+        <div class="nav-left">
+          <i data-lucide="eye-off" style="width:18px; height:18px;"></i>
+          <span class="nav-label">Panic Hide</span>
+        </div>
+        <span class="shortcut-hint">~ / Esc</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN WORKSPACE -->
+  <main id="main-workspace">
+
+    <!-- 1. DASHBOARD -->
+    <section id="view-dashboard" class="view-section active">
+      <div class="dashboard-container">
+        <!-- Testing Banner on Homescreen -->
+        <div class="testing-banner">
+          ⚠️ THIS IS STILL IN TESTING
+        </div>
+
+        <div class="dash-hero">
+          <div class="dash-greeting">
+            <h1>Welcome back to AKM CLIENT</h1>
+            <p>Unified sandboxed browser, YouTube video hub, peer-to-peer comms, notes, and smart AI assistant.</p>
+          </div>
+          <div class="dash-clock">
+            <div class="clock-time" id="clock-time">00:00:00</div>
+            <div class="clock-date" id="clock-date">Loading date...</div>
+          </div>
+        </div>
+
+        <div class="search-hub-card">
+          <form class="search-bar-wrapper" onsubmit="handleHomeSearch(event)">
+            <i data-lucide="search" style="color:var(--text-muted); width:18px; height:18px;"></i>
+            <input type="text" id="home-search-input" placeholder="Paste a YouTube link, URL, or search query..." autocomplete="off" />
+            <select id="home-engine-select" class="engine-select">
+              <option value="google_embed">Google (Embed)</option>
+              <option value="ddg">DuckDuckGo</option>
+              <option value="bing">Bing</option>
+              <option value="wiki">Wikipedia</option>
+            </select>
+            <button type="submit" class="primary-btn">
+              <span>Launch</span>
+              <i data-lucide="arrow-right" style="width:14px; height:14px;"></i>
+            </button>
+          </form>
+
+          <div class="quick-links-grid">
+            <div class="quick-chip" onclick="switchTab('youtube')">
+              <i data-lucide="youtube" style="width:15px; height:15px; color:#ef4444;"></i>
+              <span>YouTube Hub</span>
+            </div>
+            <div class="quick-chip" onclick="switchTab('notes')">
+              <i data-lucide="file-text" style="width:15px; height:15px; color:#18f2d8;"></i>
+              <span>Notes & Keys</span>
+            </div>
+            <div class="quick-chip" onclick="switchTab('ai')">
+              <i data-lucide="bot" style="width:15px; height:15px; color:#60a5fa;"></i>
+              <span>Ask AI</span>
+            </div>
+            <div class="quick-chip" onclick="switchTab('chat')">
+              <i data-lucide="radio" style="width:15px; height:15px; color:#f472b6;"></i>
+              <span>Join P2P Room</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>AI Engine Status</span>
+              <i data-lucide="cpu" style="width:16px; height:16px;"></i>
+            </div>
+            <div class="stat-value">
+              <span class="status-dot" id="dash-ai-dot"></span>
+              <span id="dash-ai-status">Local Engine (Math & Functions)</span>
+            </div>
+            <span style="font-size:12px; color:var(--text-muted);">Supports functions like f(x) and screenshots.</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>Live Chat Status</span>
+              <i data-lucide="messages-square" style="width:16px; height:16px;"></i>
+            </div>
+            <div class="stat-value">
+              <span class="status-dot testing"></span>
+              <span style="color: var(--status-warn); font-size: 18px;">Still in Testing</span>
+            </div>
+            <span style="font-size:12px; color:var(--text-muted);">Mesh signaling & BroadcastChannel active.</span>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-header">
+              <span>YouTube Hub Status</span>
+              <i data-lucide="youtube" style="width:16px; height:16px;"></i>
+            </div>
+            <div class="stat-value" id="dash-yt-status" style="font-size: 18px;">
+              Link Player Ready
+            </div>
+            <span style="font-size:12px; color:var(--text-muted);">Add a YouTube API Key in Settings for in-app search.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. BROWSER -->
+    <section id="view-browser" class="view-section">
+      <div class="browser-tabs-bar" id="browser-tabs-bar">
+        <button class="icon-btn" onclick="createBrowserTab()" title="New Tab">
+          <i data-lucide="plus" style="width:16px; height:16px;"></i>
+        </button>
+      </div>
+
+      <div class="browser-toolbar">
+        <button class="icon-btn" onclick="browserNav('back')" title="Back"><i data-lucide="arrow-left" style="width:16px; height:16px;"></i></button>
+        <button class="icon-btn" onclick="browserNav('forward')" title="Forward"><i data-lucide="arrow-right" style="width:16px; height:16px;"></i></button>
+        <button class="icon-btn" onclick="browserNav('reload')" title="Refresh"><i data-lucide="rotate-cw" style="width:15px; height:15px;"></i></button>
+
+        <form class="url-bar-container" onsubmit="handleBrowserUrlSubmit(event)">
+          <i data-lucide="lock" style="width:14px; height:14px; color:var(--status-online);"></i>
+          <input type="text" id="browser-url-input" placeholder="Paste YouTube link, URL, or search query..." autocomplete="off" />
+          <span id="browser-proxy-pill" class="proxy-badge off" onclick="toggleProxyFromBar()">Proxy: OFF</span>
+        </form>
+
+        <button class="icon-btn" onclick="openExternalTab()" title="Open in Real Browser"><i data-lucide="external-link" style="width:16px; height:16px;"></i></button>
+      </div>
+
+      <div class="browser-viewport" id="browser-viewport"></div>
+
+      <div class="browser-notice">
+        <span>Sandboxed Iframe Mode • YouTube links automatically convert to embed players.</span>
+        <span>If a site refuses to connect, enable a custom Proxy Prefix in Settings.</span>
+      </div>
+    </section>
+
+    <!-- 3. YOUTUBE HUB -->
+    <section id="view-youtube" class="view-section">
+      <div style="max-width:1100px; width:100%; margin: 24px auto 0; padding: 0 24px;">
+        <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+          <h2 style="font-size:20px; font-weight:700; display:flex; align-items:center; gap:10px;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <rect x="2" y="4" width="20" height="16" rx="4" fill="#ef4444"/>
+              <polygon points="10,8.5 16,12 10,15.5" fill="#ffffff"/>
+            </svg>
+            AKM YouTube Hub
+          </h2>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="yt-api-status-pill" style="font-size:11.5px; padding:3px 10px; border-radius:99px; background:rgba(128,128,128,0.12); color:var(--text-secondary);">
+              URL Mode (No API Key)
+            </span>
+            <button class="yt-chip" onclick="openSettings()">Set YouTube API Key</button>
+          </div>
+        </div>
+
+        <form onsubmit="handleYtSearch(event)" style="display: flex; gap: 10px; margin-bottom: 14px;">
+          <input type="text" id="yt-query-input" class="input-field" placeholder="Paste any YouTube URL (e.g., https://youtu.be/...) or search..." autocomplete="off" />
+          <button type="submit" class="primary-btn">
+            <i data-lucide="play" style="width:14px; height:14px;"></i> Watch / Search
+          </button>
+        </form>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 20px;">
+          <button class="yt-chip" onclick="quickYtSearch('lofi hip hop radio')">Lofi Study Beats</button>
+          <button class="yt-chip" onclick="quickYtSearch('coding music ambient focus')">Coding Focus</button>
+          <button class="yt-chip" onclick="quickYtSearch('nature documentary 4k')">Nature 4K</button>
+          <button class="yt-chip" onclick="resetYtDefaults()">Featured Streams</button>
+        </div>
+
+        <!-- Active Video Player Stage -->
+        <div id="yt-active-player" style="display:none; margin-bottom: 24px;">
+          <div class="yt-card">
+            <div class="yt-frame-wrap">
+              <iframe id="yt-main-iframe" src="" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+            </div>
+            <div class="yt-card-body" style="flex-direction: row; justify-content: space-between; align-items: center;">
+              <span id="yt-now-playing-title">Now Playing</span>
+              <button class="yt-chip" onclick="closeYtPlayer()">Close Player</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="yt-results-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 20px; max-width: 1100px; width: 100%; margin: 0 auto; padding: 0 24px;">
+        <!-- Default Working Embeds -->
+        <div class="yt-card">
+          <div class="yt-frame-wrap">
+            <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="yt-card-body">
+            <span>Lofi Hip Hop Radio - Beats to Study/Relax to</span>
+            <span class="yt-channel">Lofi Girl</span>
+          </div>
+        </div>
+
+        <div class="yt-card">
+          <div class="yt-frame-wrap">
+            <iframe src="https://www.youtube.com/embed/4xDzrJKXOOY" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="yt-card-body">
+            <span>Synthwave Radio - Beats to Chill/Game to</span>
+            <span class="yt-channel">Lofi Girl</span>
+          </div>
+        </div>
+
+        <div class="yt-card">
+          <div class="yt-frame-wrap">
+            <iframe src="https://www.youtube.com/embed/rUxyKA_-grg" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="yt-card-body">
+            <span>Lofi Girl - Sleep/Chill Radio</span>
+            <span class="yt-channel">Lofi Girl</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. LIVE CHAT -->
+    <section id="view-chat" class="view-section">
+      <div class="chat-sidebar">
+        <div style="display:flex; align-items:center; justify-content:space-between;">
+          <h3 style="font-size:14px; font-weight:600;">Comms Channel</h3>
+          <span style="font-size:11px; color:var(--status-warn); display:flex; align-items:center; gap:5px;">
+            <span class="status-dot testing"></span> Still in Testing
+          </span>
+        </div>
+
+        <div class="chat-panel-box">
+          <label style="font-size:11.5px; color:var(--text-secondary);">Display Alias</label>
+          <input type="text" id="chat-username" class="input-field" value="Operator_01" />
+
+          <label style="font-size:11.5px; color:var(--text-secondary);">Transport Mode</label>
+          <select id="chat-transport" class="input-field" onchange="initChatTransport()">
+            <option value="broadcast">Local Tabs (BroadcastChannel)</option>
+            <option value="peerjs">P2P WebRTC Room (PeerJS)</option>
+          </select>
+        </div>
+
+        <div class="chat-panel-box" id="p2p-room-controls" style="display:none;">
+          <label style="font-size:11.5px; color:var(--text-secondary);">Your Peer ID</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="my-peer-id" class="input-field" readonly value="Connecting..." style="font-family:'JetBrains Mono',monospace; font-size:11.5px;" />
+            <button class="icon-btn" onclick="copyPeerId()" title="Copy ID"><i data-lucide="copy" style="width:14px; height:14px;"></i></button>
+          </div>
+          <label style="font-size:11.5px; color:var(--text-secondary); margin-top:4px;">Connect to Peer ID</label>
+          <div style="display:flex; gap:6px;">
+            <input type="text" id="remote-peer-id" class="input-field" placeholder="Paste host ID..." />
+            <button class="primary-btn" onclick="connectToPeer()" style="padding:6px 10px;">Join</button>
+          </div>
+        </div>
+
+        <div style="margin-top:auto; font-size:11.5px; color:var(--text-muted); line-height:1.5;">
+          <strong>Notice:</strong> This live chat module is <em>still in testing</em>.
+        </div>
+      </div>
+
+      <div class="chat-main">
+        <div class="chat-header">
+          <div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <strong id="chat-room-title" style="font-size:14px;"># local-mesh-channel</strong>
+              <span style="font-size:11px; background:rgba(245,158,11,0.15); color:var(--status-warn); border:1px solid rgba(245,158,11,0.3); padding:2px 8px; border-radius:99px; font-weight:600;">Still in Testing</span>
+            </div>
+            <div style="font-size:12px; color:var(--text-muted);">Cross-tab & WebRTC messaging (Evaluation Phase)</div>
+          </div>
+          <button class="icon-btn" onclick="toggleChatSound()" id="chat-sound-btn" title="Toggle Sound">
+            <i data-lucide="volume-2" style="width:16px; height:16px;"></i>
+          </button>
+        </div>
+
+        <div class="chat-messages" id="chat-messages">
+          <div class="msg-bubble system">⚠️ NOTICE: Live Chat is still in testing. Messages are ephemeral.</div>
+        </div>
+
+        <form class="chat-input-bar" onsubmit="sendChatMessage(event)">
+          <input type="text" id="chat-msg-input" class="input-field" placeholder="Transmit a message (Still in Testing)..." autocomplete="off" />
+          <button type="submit" class="primary-btn">
+            <i data-lucide="send" style="width:14px; height:14px;"></i>
+            <span>Send</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- 5. AI ASSISTANT -->
+    <section id="view-ai" class="view-section">
+      <div class="ai-header">
+        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+          <i data-lucide="sparkles" style="color:var(--accent-primary); width:18px; height:18px;"></i>
+          <strong style="font-size:14.5px;">AKM Neural Assistant</strong>
+          <!-- Big STILL IN WORKS warning badge -->
+          <span style="font-size:11px; font-weight:800; background:rgba(239,68,68,0.2); color:#f87171; border:1px solid rgba(239,68,68,0.4); padding:3px 10px; border-radius:99px; letter-spacing:0.04em;">
+            ⚠️ STILL IN WORKS
+          </span>
+          <span id="ai-provider-badge" style="font-size:11.5px; padding:2px 8px; border-radius:99px; background:rgba(24,242,216,0.15); color:var(--accent-primary);">
+            Local Engine (Math & Functions)
+          </span>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <button class="icon-btn" onclick="clearAiChat()" title="Clear Conversation"><i data-lucide="trash-2" style="width:16px; height:16px;"></i></button>
+          <button class="primary-btn" onclick="openSettings()" style="padding:6px 12px; font-size:12.5px;">
+            <i data-lucide="key" style="width:13px; height:13px;"></i>
+            <span>API Key</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ai-messages" id="ai-messages">
+        <div class="ai-msg">
+          <div class="ai-avatar bot">AI</div>
+          <div class="ai-content">
+            <p>Hello! I can evaluate math functions (e.g. <code>f(x) = 2x² - 3x + 1</code>, <code>g(x) = 4 - x</code>), chat, or read uploaded screenshots (requires an API key).</p>
+            <p>Ask me <em>"Who is akm?"</em> or upload a screenshot to test!</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="ai-input-wrapper">
+        <form class="ai-input-box" onsubmit="handleAiSubmit(event)">
+          <div class="attachment-preview-container" id="attachment-preview"></div>
+          <div class="ai-input-row">
+            <label class="icon-btn" style="cursor:pointer;" title="Upload Screenshot">
+              <i data-lucide="paperclip" style="width:18px; height:18px;"></i>
+              <input type="file" id="ai-file-input" accept="image/*" style="display:none;" onchange="handleFileSelect(event)" />
+            </label>
+            <textarea id="ai-prompt-input" rows="1" placeholder="Ask a math question, function query, or upload a screenshot..." onkeydown="handleAiKeydown(event)"></textarea>
+            <button type="submit" class="primary-btn" id="ai-send-btn">
+              <i data-lucide="arrow-up" style="width:16px; height:16px;"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- 6. NOTES SECTION -->
+    <section id="view-notes" class="view-section">
+      <div class="notes-container">
+        <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+          <h2 style="font-size:20px; font-weight:700; display:flex; align-items:center; gap:10px;">
+            <i data-lucide="file-text" style="color:var(--accent-primary); width:22px; height:22px;"></i> Workspace Notes
+          </h2>
+          <div style="display:flex; align-items:center; gap:10px;">
+            <span id="notes-save-status" style="font-size:12px; color:var(--status-online);">Saved locally</span>
+            <button class="yt-chip" onclick="copyNotesContent()">Copy All</button>
+            <button class="yt-chip" onclick="resetDefaultNotes()">Reset Default</button>
+          </div>
+        </div>
+
+        <div class="notes-card">
+          <textarea id="workspace-notes-area" class="notes-textarea" oninput="saveNotesContent()" placeholder="Write your notes here..."></textarea>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settings-modal" onclick="if(event.target===this) closeSettings()">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h2 style="font-size:17px; font-weight:600;">Client Configuration</h2>
+        <button class="icon-btn" onclick="closeSettings()"><i data-lucide="x" style="width:18px; height:18px;"></i></button>
+      </div>
+
+      <div class="form-group">
+        <label>Theme Appearance</label>
+        <select id="cfg-theme" class="input-field" onchange="applyTheme(this.value)">
+          <option value="theme-slate">Slate Dark (Default)</option>
+          <option value="theme-midnight">Midnight Black (OLED)</option>
+          <option value="theme-light">Clean Light Mode</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>YouTube Data API v3 Key (Enables in-app YouTube video search)</label>
+        <input type="password" id="cfg-yt-key" class="input-field" placeholder="AIzaSy..." />
+      </div>
+
+      <div class="form-group">
+        <label>AI Provider</label>
+        <select id="cfg-ai-provider" class="input-field">
+          <option value="fallback">Local Engine (Math & Functions)</option>
+          <option value="nvidia">NVIDIA NIM (meta/llama-3.1-70b-instruct)</option>
+          <option value="groq">Groq Cloud (Fast Llama 3.3)</option>
+          <option value="gemini">Google Gemini (gemini-2.5-flash)</option>
+          <option value="openai">OpenAI (gpt-4o-mini)</option>
+          <option value="custom">Custom OpenAI-compatible API</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>AI API Key (saved in this browser)</label>
+        <input type="password" id="cfg-ai-key" class="input-field" placeholder="Enter your provider's API key" />
+      </div>
+
+      <div class="form-group">
+        <label>Custom Chat Completions URL (OpenAI-compatible providers)</label>
+        <input type="url" id="cfg-ai-endpoint" class="input-field" placeholder="https://api.example.com/v1/chat/completions" />
+      </div>
+
+      <div class="form-group">
+        <label>Custom Model ID</label>
+        <input type="text" id="cfg-ai-model" class="input-field" placeholder="e.g. provider/model-name" />
+        <small style="color:var(--text-muted);">The custom provider must support OpenAI Chat Completions and browser CORS. Some providers block requests from file:// pages; serving this HTML from localhost may be required.</small>
+      </div>
+
+      <div class="form-group">
+        <label>Web Browser CORS / Proxy Prefix URL (Optional)</label>
+        <input type="text" id="cfg-proxy-url" class="input-field" placeholder="e.g., https://api.allorigins.win/raw?url=" />
+      </div>
+
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:6px;">
+        <button class="icon-btn" onclick="closeSettings()" style="padding:8px 14px;">Cancel</button>
+        <button class="primary-btn" onclick="saveSettings()">Save Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PANIC SCREEN -->
+  <div id="panic-screen">
+    <div class="gdocs-topbar">
+      <div class="gdocs-title-area">
+        <div class="gdocs-doc-icon">≡</div>
+        <div>
+          <div style="font-size:16px; color:#202124;">AP World History - Industrial Revolution Synthesis Notes</div>
+          <div class="gdocs-menu">
+            <span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Format</span><span>Tools</span><span>Extensions</span><span>Help</span>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:12px;">
+        <span style="font-size:12px; color:#5f6368;">Last edit was 2 minutes ago</span>
+        <button onclick="togglePanicMode()" style="background:#c2e7ff; color:#001d35; border:none; padding:8px 18px; border-radius:18px; font-weight:500; cursor:pointer;">Share</button>
+      </div>
+    </div>
+    <div class="gdocs-toolbar">
+      <span>Undo</span><span>Redo</span><span>Print</span><span>|</span><span>100%</span><span>|</span><span>Normal text</span><span>|</span><span>Times New Roman</span><span>|</span><span>11</span><span>|</span><b>B</b><i>I</i><u>U</u>
+    </div>
+    <div class="gdocs-canvas">
+      <div class="gdocs-paper" contenteditable="true">
+        <h2 style="text-align:center; font-size:14pt; margin-bottom:18px;">Socioeconomic Transformations of the Second Industrial Revolution (1870–1914)</h2>
+        <p style="text-indent:36px; margin-bottom:14px;">
+          While the First Industrial Revolution centered primarily on textile manufacturing and steam power in Great Britain, the Second Industrial Revolution represented a profound technological shift driven by steel, electricity, and chemical synthesis...
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script>
+    const DEFAULT_NOTES_TEXT = "Add your own API keys in Settings. Keys are saved in this browser; never share this HTML file with private credentials in it.";
+
+    const state = {
+      activeTab: 'dashboard',
+      panicActive: false,
+      browserTabs: [],
+      activeBrowserTabId: null,
+      proxyEnabled: false,
+      chatSound: true,
+      peer: null,
+      peerConnections: [],
+      broadcastChannel: null,
+      aiHistory: [],
+      currentAttachment: null,
+      config: {
+        theme: localStorage.getItem('akm_theme') || 'theme-slate',
+        ytKey: localStorage.getItem('akm_yt_key') || '',
+        aiProvider: localStorage.getItem('akm_ai_provider') || 'fallback',
+        aiKey: localStorage.getItem('akm_ai_key') || '',
+        aiEndpoint: localStorage.getItem('akm_ai_endpoint') || '',
+        aiModel: localStorage.getItem('akm_ai_model') || '',
+        proxyUrl: localStorage.getItem('akm_proxy_url') || ''
+      }
+    };
+
+    const AKM_TITLE = 'AKM CLIENT // Workspace';
+    const AKM_FAVICON = document.getElementById('page-favicon').href;
+    const PANIC_TITLE = 'AP World History - Industrial Revolution Synthesis Notes - Google Docs';
+    const PANIC_FAVICON = "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='4' fill='%234285f4'/><path d='M8 10H24M8 16H24M8 22H18' stroke='white' stroke-width='2.5' stroke-linecap='round'/></svg>";
+
+    document.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      updateClock();
+      setInterval(updateClock, 1000);
+      applyTheme(state.config.theme, false);
+      syncSettingsUI();
+      initNotes();
+      configureYouTubeEmbeds();
+      createBrowserTab('https://www.google.com/webhp?igu=1', 'Google Search');
+      initChatTransport();
+
+      marked.setOptions({
+        highlight: function(code, lang) {
+          if (lang && hljs.getLanguage(lang)) return hljs.highlight(code, { language: lang }).value;
+          return hljs.highlightAuto(code).value;
+        },
+        breaks: true
+      });
+    });
+
+    /* NOTES MANAGEMENT */
+    function initNotes() {
+      const notesEl = document.getElementById('workspace-notes-area');
+      const saved = localStorage.getItem('akm_workspace_notes');
+      notesEl.value = saved !== null ? saved : DEFAULT_NOTES_TEXT;
+    }
+
+    function saveNotesContent() {
+      const notesEl = document.getElementById('workspace-notes-area');
+      localStorage.setItem('akm_workspace_notes', notesEl.value);
+      const statusEl = document.getElementById('notes-save-status');
+      statusEl.textContent = 'Saving...';
+      clearTimeout(window._notesTimer);
+      window._notesTimer = setTimeout(() => {
+        statusEl.textContent = 'Saved locally';
+      }, 400);
+    }
+
+    function copyNotesContent() {
+      const notesEl = document.getElementById('workspace-notes-area');
+      navigator.clipboard.writeText(notesEl.value);
+      const statusEl = document.getElementById('notes-save-status');
+      statusEl.textContent = 'Copied to clipboard!';
+      setTimeout(() => { statusEl.textContent = 'Saved locally'; }, 1500);
+    }
+
+    function resetDefaultNotes() {
+      const notesEl = document.getElementById('workspace-notes-area');
+      notesEl.value = DEFAULT_NOTES_TEXT;
+      saveNotesContent();
+    }
+
+    /* THEME MANAGEMENT */
+    function applyTheme(themeClass, save = true) {
+      document.body.classList.remove('theme-slate', 'theme-midnight', 'theme-light');
+      document.body.classList.add(themeClass);
+      
+      state.config.theme = themeClass;
+      if (save) localStorage.setItem('akm_theme', themeClass);
+      
+      const selectEl = document.getElementById('cfg-theme');
+      if (selectEl) selectEl.value = themeClass;
+    }
+
+    function cycleTheme() {
+      const order = ['theme-slate', 'theme-midnight', 'theme-light'];
+      const nextIdx = (order.indexOf(state.config.theme) + 1) % order.length;
+      applyTheme(order[nextIdx]);
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.nav-item[data-tab]').forEach(el => {
+        el.classList.toggle('active', el.dataset.tab === tabName);
+      });
+      document.querySelectorAll('.view-section').forEach(sec => {
+        sec.classList.toggle('active', sec.id === `view-${tabName}`);
+      });
+    }
+
+    function toggleSidebar() { document.getElementById('sidebar').classList.toggle('collapsed'); }
+
+    function togglePanicMode() {
+      state.panicActive = !state.panicActive;
+      const panicEl = document.getElementById('panic-screen');
+      const titleEl = document.getElementById('page-title');
+      const iconEl = document.getElementById('page-favicon');
+
+      if (state.panicActive) {
+        panicEl.classList.add('active');
+        titleEl.textContent = PANIC_TITLE;
+        iconEl.href = PANIC_FAVICON;
+      } else {
+        panicEl.classList.remove('active');
+        titleEl.textContent = AKM_TITLE;
+        iconEl.href = AKM_FAVICON;
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' || e.key === '~') {
+        const tag = document.activeElement.tagName.toLowerCase();
+        if (e.key === '~' && (tag === 'input' || tag === 'textarea' || document.activeElement.isContentEditable)) return;
+        e.preventDefault();
+        togglePanicMode();
+      }
+      if (e.altKey && ['1', '2', '3', '4', '5', '6'].includes(e.key)) {
+        e.preventDefault();
+        const map = { '1': 'dashboard', '2': 'browser', '3': 'youtube', '4': 'chat', '5': 'ai', '6': 'notes' };
+        switchTab(map[e.key]);
+      }
+    });
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock-time').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      document.getElementById('clock-date').textContent = now.toLocaleDateString([], { weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function openSettings() {
+      document.getElementById('cfg-theme').value = state.config.theme;
+      document.getElementById('cfg-yt-key').value = state.config.ytKey;
+      document.getElementById('cfg-ai-provider').value = state.config.aiProvider;
+      document.getElementById('cfg-ai-key').value = state.config.aiKey;
+      document.getElementById('cfg-ai-endpoint').value = state.config.aiEndpoint;
+      document.getElementById('cfg-ai-model').value = state.config.aiModel;
+      document.getElementById('cfg-proxy-url').value = state.config.proxyUrl;
+      document.getElementById('settings-modal').classList.add('open');
+    }
+
+    function closeSettings() { document.getElementById('settings-modal').classList.remove('open'); }
+
+    function saveSettings() {
+      applyTheme(document.getElementById('cfg-theme').value);
+      state.config.ytKey = document.getElementById('cfg-yt-key').value.trim();
+      state.config.aiProvider = document.getElementById('cfg-ai-provider').value;
+      state.config.aiKey = document.getElementById('cfg-ai-key').value.trim();
+      state.config.aiEndpoint = document.getElementById('cfg-ai-endpoint').value.trim();
+      state.config.aiModel = document.getElementById('cfg-ai-model').value.trim();
+      state.config.proxyUrl = document.getElementById('cfg-proxy-url').value.trim();
+
+      localStorage.setItem('akm_yt_key', state.config.ytKey);
+      localStorage.setItem('akm_ai_provider', state.config.aiProvider);
+      localStorage.setItem('akm_ai_key', state.config.aiKey);
+      localStorage.setItem('akm_ai_endpoint', state.config.aiEndpoint);
+      localStorage.setItem('akm_ai_model', state.config.aiModel);
+      localStorage.setItem('akm_proxy_url', state.config.proxyUrl);
+
+      syncSettingsUI();
+      closeSettings();
+    }
+
+    function syncSettingsUI() {
+      const providerLabels = {
+        fallback: 'Local Engine (Math & Functions)',
+        nvidia: 'NVIDIA NIM (Live)',
+        groq: 'Groq Llama 3.3 (Live)',
+        gemini: 'Google Gemini 2.5 (Live)',
+        openai: 'OpenAI GPT-4o-mini (Live)',
+        custom: 'Custom OpenAI-compatible API (Live)'
+      };
+      const label = providerLabels[state.config.aiProvider] || 'Local Engine';
+      document.getElementById('dash-ai-status').textContent = label;
+      document.getElementById('ai-provider-badge').textContent = label;
+
+      const dot = document.getElementById('dash-ai-dot');
+      dot.style.background = state.config.aiProvider === 'fallback' ? 'var(--status-warn)' : 'var(--status-online)';
+
+      const ytPill = document.getElementById('yt-api-status-pill');
+      const dashYt = document.getElementById('dash-yt-status');
+      if (state.config.ytKey) {
+        ytPill.textContent = 'YouTube Search API: Active';
+        ytPill.style.background = 'rgba(16, 185, 129, 0.15)';
+        ytPill.style.color = 'var(--status-online)';
+        dashYt.textContent = 'API Search & Player Active';
+      } else {
+        ytPill.textContent = 'URL Mode (No API Key)';
+        ytPill.style.background = 'rgba(128,128,128,0.12)';
+        ytPill.style.color = 'var(--text-secondary)';
+        dashYt.textContent = 'Link Player Ready';
+      }
+    }
+
+    /* YOUTUBE EMBEDDING & HUB LOGIC */
+    function extractYouTubeId(url) {
+      const regExp = /^.*(youtu\.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=|shorts\/)([^#&?]*).*/;
+      const match = url.match(regExp);
+      return (match && match[2].length === 11) ? match[2] : null;
+    }
+
+    function getEmbeddedYouTubeHTML(urlOrId) {
+      const videoId = extractYouTubeId(urlOrId) || urlOrId;
+      const embedUrl = new URL(`https://www.youtube.com/embed/${encodeURIComponent(videoId)}`);
+      if (location.protocol !== 'file:') embedUrl.searchParams.set('origin', location.origin);
+      return `
+        <div style="position: relative; width: 100%; padding-top: 56.25%; background: #000; border-radius: 8px; overflow: hidden; margin: 12px 0;">
+          <iframe src="${embedUrl.href}"
+                  style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none;" 
+                  referrerpolicy="strict-origin-when-cross-origin" 
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                  allowfullscreen>
+          </iframe>
+        </div>
+      `;
+    }
+
+    function configureYouTubeEmbeds() {
+      document.querySelectorAll('#view-youtube iframe[src*="youtube.com/embed/"]').forEach(iframe => {
+        const videoId = extractYouTubeId(iframe.src);
+        if (!videoId) return;
+        if (location.protocol === 'file:') {
+          const link = document.createElement('a');
+          link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = 'Open video on YouTube (local HTML files cannot embed playback)';
+          link.style.cssText = 'position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;color:#fff;background:#111;text-decoration:none;';
+          iframe.replaceWith(link);
+          return;
+        }
+        const embedUrl = new URL(iframe.src);
+        embedUrl.searchParams.set('origin', location.origin);
+        iframe.src = embedUrl.href;
+      });
+    }
+
+    function playYouTubeVideo(videoId, title = 'YouTube Video') {
+      const playerBox = document.getElementById('yt-active-player');
+      const iframe = document.getElementById('yt-main-iframe');
+      const titleEl = document.getElementById('yt-now-playing-title');
+
+      if (location.protocol === 'file:') {
+        iframe.src = '';
+        titleEl.textContent = `Opening on YouTube: ${title} `;
+        const link = document.createElement('a');
+        link.href = `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.textContent = 'Open video';
+        titleEl.appendChild(link);
+        playerBox.style.display = 'block';
+        window.open(link.href, '_blank', 'noopener,noreferrer');
+        document.getElementById('view-youtube').scrollTo({ top: 0, behavior: 'smooth' });
+        return;
+      }
+
+      const embedUrl = new URL(`https://www.youtube.com/embed/${encodeURIComponent(videoId)}`);
+      embedUrl.searchParams.set('autoplay', '1');
+      embedUrl.searchParams.set('origin', location.origin);
+      iframe.src = embedUrl.href;
+      titleEl.textContent = `Now Playing: ${title}`;
+      playerBox.style.display = 'block';
+      document.getElementById('view-youtube').scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function closeYtPlayer() {
+      const playerBox = document.getElementById('yt-active-player');
+      const iframe = document.getElementById('yt-main-iframe');
+      iframe.src = '';
+      playerBox.style.display = 'none';
+    }
+
+    function handleYtSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('yt-query-input').value.trim();
+      if (!q) return;
+      renderYouTubeQuery(q);
+    }
+
+    function quickYtSearch(q) {
+      document.getElementById('yt-query-input').value = q;
+      renderYouTubeQuery(q);
+    }
+
+    async function renderYouTubeQuery(q) {
+      const grid = document.getElementById('yt-results-grid');
+      const videoId = extractYouTubeId(q);
+
+      if (videoId) {
+        playYouTubeVideo(videoId, `Video (${videoId})`);
+        return;
+      }
+
+      if (state.config.ytKey) {
+        grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 32px; color: var(--text-secondary);">Searching YouTube for "${escapeHtml(q)}"...</div>`;
+        try {
+          const endpoint = `https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&maxResults=12&q=${encodeURIComponent(q)}&key=${encodeURIComponent(state.config.ytKey)}`;
+          const res = await fetch(endpoint);
+          const data = await res.json();
+
+          if (!res.ok) {
+            throw new Error(data.error?.message || `HTTP ${res.status}`);
+          }
+
+          if (!data.items || data.items.length === 0) {
+            grid.innerHTML = `<div style="grid-column: 1 / -1; text-align:center; padding: 32px; color: var(--text-muted);">No embeddable videos found for "${escapeHtml(q)}".</div>`;
+            return;
+          }
+
+          grid.innerHTML = data.items.map(item => {
+            const vid = item.id.videoId;
+            const title = item.snippet.title;
+            const channel = item.snippet.channelTitle;
+            const thumb = item.snippet.thumbnails.high?.url || item.snippet.thumbnails.medium?.url;
+            const safeTitleAttr = escapeHtml(title).replace(/'/g, "\\'");
+            return `
+              <div class="yt-card" style="cursor:pointer;" onclick="playYouTubeVideo('${vid}', '${safeTitleAttr}')">
+                <div class="yt-frame-wrap">
+                  <img src="${thumb}" alt="${escapeHtml(title)}" loading="lazy" />
+                  <div class="yt-play-overlay">
+                    <div style="width:48px; height:48px; border-radius:50%; background:var(--accent-primary); color:#041311; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,0.4);">
+                      <i data-lucide="play" style="width:22px; height:22px; fill:currentColor;"></i>
+                    </div>
+                  </div>
+                </div>
+                <div class="yt-card-body">
+                  <span>${title}</span>
+                  <span class="yt-channel">${escapeHtml(channel)}</span>
+                </div>
+              </div>
+            `;
+          }).join('');
+          lucide.createIcons();
+          return;
+        } catch (err) {
+          grid.innerHTML = `
+            <div class="yt-card" style="grid-column: 1 / -1; padding: 24px; text-align: center;">
+              <p style="color: #f87171; margin-bottom: 12px;">YouTube API Error: ${escapeHtml(err.message)}</p>
+              <button class="yt-chip" onclick="openSettings()">Check API Key in Settings</button>
+            </div>
+          `;
+          return;
+        }
+      }
+
+      const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
+      grid.innerHTML = `
+        <div class="yt-card" style="grid-column: 1 / -1; padding: 28px; text-align: center;">
+          <p style="margin-bottom: 14px; color: var(--text-secondary); font-size: 14px;">
+            To search YouTube inside AKM Client, add your <strong>YouTube Data API v3 Key</strong> in Settings—or open YouTube below and paste any video URL back here to play it:
+          </p>
+          <div style="display: flex; gap: 10px; justify-content: center; align-items: center; flex-wrap: wrap;">
+            <button class="primary-btn" onclick="openSettings()">Add YouTube API Key</button>
+            <a href="${searchUrl}" target="_blank" rel="noopener noreferrer" class="yt-chip" style="text-decoration: none; padding: 8px 14px;">
+              Open "${escapeHtml(q)}" on YouTube ↗
+            </a>
+            <button class="yt-chip" onclick="resetYtDefaults()" style="padding: 8px 14px;">Back to Featured</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function resetYtDefaults() {
+      document.getElementById('yt-query-input').value = '';
+      document.getElementById('yt-results-grid').innerHTML = `
+        <div class="yt-card">
+          <div class="yt-frame-wrap">
+            <iframe src="https://www.youtube.com/embed/jfKfPfyJRdk" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="yt-card-body"><span>Lofi Hip Hop Radio - Beats to Study/Relax to</span><span class="yt-channel">Lofi Girl</span></div>
+        </div>
+        <div class="yt-card">
+          <div class="yt-frame-wrap">
+            <iframe src="https://www.youtube.com/embed/4xDzrJKXOOY" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="yt-card-body"><span>Synthwave Radio - Beats to Chill/Game to</span><span class="yt-channel">Lofi Girl</span></div>
+        </div>
+        <div class="yt-card">
+          <div class="yt-frame-wrap">
+            <iframe src="https://www.youtube.com/embed/rUxyKA_-grg" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          </div>
+          <div class="yt-card-body"><span>Lofi Girl - Sleep/Chill Radio</span><span class="yt-channel">Lofi Girl</span></div>
+        </div>
+      `;
+      configureYouTubeEmbeds();
+    }
+
+    /* SCREENSHOT / FILE ATTACHMENT HANDLING */
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        state.currentAttachment = evt.target.result;
+        renderAttachmentPreview();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAttachmentPreview() {
+      const container = document.getElementById('attachment-preview');
+      if (!state.currentAttachment) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = `
+        <div class="attachment-thumb">
+          <img src="${state.currentAttachment}" alt="Screenshot" />
+          <div class="remove-img" onclick="removeAttachment()">✕</div>
+        </div>
+      `;
+    }
+
+    function removeAttachment() {
+      state.currentAttachment = null;
+      document.getElementById('ai-file-input').value = '';
+      renderAttachmentPreview();
+    }
+
+    function formatSearchOrUrl(query) {
+      const trimmed = query.trim();
+      if (!trimmed) return 'https://www.google.com/webhp?igu=1';
+      
+      const ytId = extractYouTubeId(trimmed);
+      if (ytId) {
+        if (location.protocol === 'file:') return `https://www.youtube.com/watch?v=${ytId}`;
+        const embedUrl = new URL(`https://www.youtube.com/embed/${encodeURIComponent(ytId)}`);
+        embedUrl.searchParams.set('autoplay', '1');
+        embedUrl.searchParams.set('origin', location.origin);
+        return embedUrl.href;
+      }
+
+      const isUrl = /^https?:\/\//i.test(trimmed) || (/^[\w-]+(\.[\w-]+)+/.test(trimmed) && !trimmed.includes(' '));
+      if (isUrl) return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+      return `https://www.google.com/search?igu=1&q=${encodeURIComponent(trimmed)}`;
+    }
+
+    function handleHomeSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById('home-search-input').value;
+      const ytId = extractYouTubeId(q);
+      if (ytId) {
+        switchTab('youtube');
+        playYouTubeVideo(ytId, `Video (${ytId})`);
+        return;
+      }
+      launchInBrowser(formatSearchOrUrl(q), q || 'Search');
+    }
+
+    function launchInBrowser(url, title = 'New Tab') {
+      switchTab('browser');
+      createBrowserTab(url, title);
+    }
+
+    function createBrowserTab(initialUrl = 'https://www.google.com/webhp?igu=1', title = 'Google Search') {
+      const id = 'tab_' + Date.now() + Math.random().toString(36).slice(2, 6);
+      state.browserTabs.push({ id, title, history: [initialUrl], historyIndex: 0 });
+
+      const iframe = document.createElement('iframe');
+      iframe.id = `frame_${id}`;
+      iframe.className = 'browser-frame';
+      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-presentation');
+      iframe.setAttribute('allow', 'autoplay; encrypted-media; fullscreen');
+      iframe.src = applyProxyIfEnabled(initialUrl);
+      document.getElementById('browser-viewport').appendChild(iframe);
+
+      renderBrowserTabs();
+      activateBrowserTab(id);
+    }
+
+    function renderBrowserTabs() {
+      const bar = document.getElementById('browser-tabs-bar');
+      bar.querySelectorAll('.b-tab').forEach(el => el.remove());
+      const plusBtn = bar.querySelector('button');
+
+      state.browserTabs.forEach(tab => {
+        const el = document.createElement('div');
+        el.className = `b-tab ${tab.id === state.activeBrowserTabId ? 'active' : ''}`;
+        el.onclick = () => activateBrowserTab(tab.id);
+        el.innerHTML = `
+          <i data-lucide="globe" style="width:13px; height:13px; min-width:13px;"></i>
+          <span class="b-tab-title">${escapeHtml(tab.title)}</span>
+          <span class="b-tab-close" onclick="closeBrowserTab(event, '${tab.id}')">✕</span>
+        `;
+        bar.insertBefore(el, plusBtn);
+      });
+      lucide.createIcons();
+    }
+
+    function activateBrowserTab(id) {
+      state.activeBrowserTabId = id;
+      const tab = state.browserTabs.find(t => t.id === id);
+      if (!tab) return;
+      document.querySelectorAll('.browser-frame').forEach(f => f.classList.remove('active'));
+      document.getElementById(`frame_${id}`).classList.add('active');
+      document.getElementById('browser-url-input').value = tab.history[tab.historyIndex];
+      renderBrowserTabs();
+    }
+
+    function closeBrowserTab(e, id) {
+      e.stopPropagation();
+      if (state.browserTabs.length === 1) return;
+      const idx = state.browserTabs.findIndex(t => t.id === id);
+      state.browserTabs.splice(idx, 1);
+      document.getElementById(`frame_${id}`)?.remove();
+      if (state.activeBrowserTabId === id) activateBrowserTab(state.browserTabs[Math.max(0, idx - 1)].id);
+      else renderBrowserTabs();
+    }
+
+    function handleBrowserUrlSubmit(e) {
+      e.preventDefault();
+      const raw = document.getElementById('browser-url-input').value;
+      const youtubeId = extractYouTubeId(raw);
+      if (youtubeId && location.protocol === 'file:') {
+        switchTab('youtube');
+        playYouTubeVideo(youtubeId, `Video (${youtubeId})`);
+        return;
+      }
+      const resolved = formatSearchOrUrl(raw);
+      const tab = state.browserTabs.find(t => t.id === state.activeBrowserTabId);
+      if (!tab) return;
+      tab.history = tab.history.slice(0, tab.historyIndex + 1);
+      tab.history.push(resolved);
+      tab.historyIndex++;
+      tab.title = raw.slice(0, 20);
+      document.getElementById(`frame_${tab.id}`).src = applyProxyIfEnabled(resolved);
+      renderBrowserTabs();
+    }
+
+    function browserNav(action) {
+      const tab = state.browserTabs.find(t => t.id === state.activeBrowserTabId);
+      if (!tab) return;
+      const frame = document.getElementById(`frame_${tab.id}`);
+      if (action === 'back' && tab.historyIndex > 0) {
+        tab.historyIndex--;
+        frame.src = applyProxyIfEnabled(tab.history[tab.historyIndex]);
+      } else if (action === 'forward' && tab.historyIndex < tab.history.length - 1) {
+        tab.historyIndex++;
+        frame.src = applyProxyIfEnabled(tab.history[tab.historyIndex]);
+      } else if (action === 'reload') {
+        frame.src = frame.src;
+      }
+      document.getElementById('browser-url-input').value = tab.history[tab.historyIndex];
+    }
+
+    function applyProxyIfEnabled(url) {
+      return (state.proxyEnabled && state.config.proxyUrl) ? state.config.proxyUrl + encodeURIComponent(url) : url;
+    }
+
+    function toggleProxyFromBar() {
+      if (!state.config.proxyUrl) { openSettings(); return; }
+      state.proxyEnabled = !state.proxyEnabled;
+      const pill = document.getElementById('browser-proxy-pill');
+      pill.textContent = state.proxyEnabled ? 'Proxy: ON' : 'Proxy: OFF';
+      pill.classList.toggle('off', !state.proxyEnabled);
+      const tab = state.browserTabs.find(t => t.id === state.activeBrowserTabId);
+      if (tab) document.getElementById(`frame_${tab.id}`).src = applyProxyIfEnabled(tab.history[tab.historyIndex]);
+    }
+
+    function openExternalTab() {
+      const url = document.getElementById('browser-url-input').value;
+      if (url) window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    /* CHAT */
+    function initChatTransport() {
+      const mode = document.getElementById('chat-transport').value;
+      const p2pBox = document.getElementById('p2p-room-controls');
+      if (state.broadcastChannel) state.broadcastChannel.close();
+      if (state.peer) { state.peer.destroy(); state.peer = null; state.peerConnections = []; }
+
+      if (mode === 'broadcast') {
+        p2pBox.style.display = 'none';
+        state.broadcastChannel = new BroadcastChannel('akm_client_chat_v1');
+        state.broadcastChannel.onmessage = (event) => { appendChatBubble(event.data, false); playChime(); };
+        appendSystemChat('Connected to Local BroadcastChannel [Still in Testing].');
+      } else {
+        p2pBox.style.display = 'flex';
+        state.peer = new Peer();
+        state.peer.on('open', (id) => document.getElementById('my-peer-id').value = id);
+        state.peer.on('connection', (conn) => { state.peerConnections.push(conn); appendSystemChat(`Connected: ${conn.peer}`); });
+      }
+    }
+
+    function connectToPeer() {
+      const id = document.getElementById('remote-peer-id').value.trim();
+      if (!id || !state.peer) return;
+      const conn = state.peer.connect(id);
+      conn.on('open', () => { state.peerConnections.push(conn); appendSystemChat(`Linked with ${conn.peer}`); });
+      conn.on('data', (d) => { appendChatBubble(d, false); playChime(); });
+    }
+
+    function copyPeerId() { navigator.clipboard.writeText(document.getElementById('my-peer-id').value); appendSystemChat('Copied ID.'); }
+
+    function sendChatMessage(e) {
+      e.preventDefault();
+      const input = document.getElementById('chat-msg-input');
+      const text = input.value.trim();
+      if (!text) return;
+      const payload = { user: document.getElementById('chat-username').value.trim() || 'Operator', text, time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) };
+      appendChatBubble(payload, true);
+      input.value = '';
+      if (state.broadcastChannel) state.broadcastChannel.postMessage(payload);
+      state.peerConnections.forEach(c => { if (c.open) c.send(payload); });
+    }
+
+    function appendChatBubble(p, self) {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = `msg-bubble ${self ? 'self' : ''}`;
+      div.innerHTML = `<div class="msg-meta"><strong>${escapeHtml(p.user)}</strong><span>${escapeHtml(p.time)}</span></div><div>${escapeHtml(p.text)}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendSystemChat(text) {
+      const box = document.getElementById('chat-messages');
+      const div = document.createElement('div');
+      div.className = 'msg-bubble system';
+      div.textContent = text;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleChatSound() { state.chatSound = !state.chatSound; }
+    function playChime() {
+      if (!state.chatSound) return;
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.2);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.2);
+      } catch(e) {}
+    }
+
+    /* SMART AI ASSISTANT */
+    function handleAiKeydown(e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleAiSubmit(e); } }
+    function clearAiChat() {
+      state.aiHistory = [];
+      document.getElementById('ai-messages').innerHTML = `<div class="ai-msg"><div class="ai-avatar bot">AI</div><div class="ai-content"><p>Conversation cleared.</p></div></div>`;
+    }
+
+    async function handleAiSubmit(e) {
+      e.preventDefault();
+      const input = document.getElementById('ai-prompt-input');
+      const prompt = input.value.trim();
+      const hasAttachment = state.currentAttachment !== null;
+      if (!prompt && !hasAttachment) return;
+
+      const displayPrompt = prompt || '[Uploaded Screenshot]';
+      input.value = '';
+      
+      let userHtml = escapeHtml(displayPrompt);
+      if (hasAttachment) {
+        userHtml += `<br/><img src="${state.currentAttachment}" style="max-width:200px; border-radius:6px; margin-top:8px; border:1px solid var(--border-strong);" />`;
+      }
+      appendAiMessage('user', userHtml);
+      
+      const attachmentSnapshot = state.currentAttachment;
+      removeAttachment();
+
+      state.aiHistory.push({ role: 'user', content: prompt });
+
+      const botContentEl = appendAiMessage('bot', '<span style="color:var(--text-muted);">Thinking...</span>');
+      const { aiProvider, aiKey } = state.config;
+
+      if (attachmentSnapshot && (!aiKey || aiProvider === 'fallback')) {
+        await streamTypedReply("Please Put an API key to read screenshots!", botContentEl);
+        return;
+      }
+
+      const normalized = prompt.trim().toLowerCase().replace(/[?!.]+$/g, '');
+      if (normalized === 'who is akm' || normalized === "who's akm") {
+        await streamTypedReply("AKM... he is just the goat doing goat things.", botContentEl);
+        return;
+      }
+
+      if (aiKey && aiProvider !== 'fallback') {
+        try {
+          if (aiProvider === 'nvidia' || aiProvider === 'groq' || aiProvider === 'openai') {
+            await streamOpenAICompatible(aiProvider, aiKey, botContentEl, attachmentSnapshot);
+          } else if (aiProvider === 'custom') {
+            await streamOpenAICompatible(aiProvider, aiKey, botContentEl, attachmentSnapshot, state.config.aiEndpoint, state.config.aiModel);
+          } else if (aiProvider === 'gemini') {
+            await streamGemini(prompt, aiKey, botContentEl, attachmentSnapshot);
+          }
+          return;
+        } catch (err) {
+          botContentEl.innerHTML = `<p style="color:#f87171;">API Error: ${escapeHtml(err.message)}</p>`;
+          return;
+        }
+      }
+
+      await handleLocalSmartReply(prompt, botContentEl);
+    }
+
+    async function handleLocalSmartReply(prompt, targetEl) {
+      const clean = prompt.trim().toLowerCase();
+      let reply = "";
+
+      if (clean.includes('f(x)') || clean.includes('g(x)') || clean.includes('function')) {
+        reply = `**Function Analysis Engine:**\n- **$f(x) = 2x^2 - 3x + 1$**\n- **$g(x) = 4 - x$**\n\n*Example Evaluation:* $f(2) = 2(2)^2 - 3(2) + 1 = 8 - 6 + 1 = 3$.`;
+      } else if (['hi', 'hello', 'hey', 'sup', 'greetings'].some(w => clean.startsWith(w))) {
+        reply = "Hello! I am your AKM assistant. You can ask me math functions, arithmetic, or chat with me.";
+      } else if (clean.includes('how are you')) {
+        reply = "I'm operating smoothly in local mode! How can I help you today?";
+      } else if (clean.includes('your name') || clean.includes('who are you')) {
+        reply = "I am the AKM CLIENT Neural Assistant.";
+      } else if (/^[0-9\+\-\*\/\.\s\(\)]+$/.test(clean) && clean.length < 25) {
+        try {
+          const result = Function(`'use strict'; return (${clean})`)();
+          if (typeof result === 'number' && !isNaN(result)) {
+            reply = `**Result:** \`${clean} = ${result}\``;
+          }
+        } catch(e) {}
+      }
+
+      if (!reply) {
+        reply = "Please Put an API key for more advanced questions!";
+      }
+
+      await streamTypedReply(reply, targetEl);
+    }
+
+    async function streamTypedReply(reply, targetEl) {
+      let current = "";
+      const words = reply.split(' ');
+      for (let i = 0; i < words.length; i++) {
+        current += (i === 0 ? '' : ' ') + words[i];
+        targetEl.innerHTML = marked.parse(current);
+        document.getElementById('ai-messages').scrollTop = document.getElementById('ai-messages').scrollHeight;
+        await new Promise(r => setTimeout(r, 18));
+      }
+      state.aiHistory.push({ role: 'assistant', content: reply });
+    }
+
+    async function streamOpenAICompatible(provider, apiKey, targetEl, attachment, customEndpoint = '', customModel = '') {
+      let endpoint = 'https://api.openai.com/v1/chat/completions';
+      let model = 'gpt-4o-mini';
+
+      if (provider === 'groq') {
+        endpoint = 'https://api.groq.com/openai/v1/chat/completions';
+        model = 'llama-3.3-70b-versatile';
+      } else if (provider === 'nvidia') {
+        endpoint = 'https://integrate.api.nvidia.com/v1/chat/completions';
+        model = 'meta/llama-3.1-70b-instruct';
+      } else if (provider === 'custom') {
+        if (!customEndpoint || !customModel) {
+          throw new Error('Set the custom Chat Completions URL and model ID in Settings.');
+        }
+        let parsedEndpoint;
+        try {
+          parsedEndpoint = new URL(customEndpoint);
+        } catch {
+          throw new Error('The custom API URL is invalid.');
+        }
+        if (!['http:', 'https:'].includes(parsedEndpoint.protocol)) {
+          throw new Error('The custom API URL must use HTTP or HTTPS.');
+        }
+        endpoint = parsedEndpoint.href;
+        model = customModel;
+      }
+      
+      let contentPayload = state.aiHistory[state.aiHistory.length - 1].content;
+      if (attachment) {
+        contentPayload = [
+          { type: "text", text: contentPayload },
+          { type: "image_url", image_url: { url: attachment } }
+        ];
+      }
+
+      const messages = [...state.aiHistory.slice(0, -1), { role: 'user', content: contentPayload }];
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json', 
+          'Authorization': `Bearer ${apiKey}`,
+          'Accept': 'text/event-stream'
+        },
+        body: JSON.stringify({ model, messages, stream: true, max_tokens: 1024 })
+      });
+      
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(`HTTP ${res.status}: ${errText || res.statusText}`);
+      }
+
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const json = await res.json();
+        const content = json.choices?.[0]?.message?.content;
+        const full = typeof content === 'string'
+          ? content
+          : Array.isArray(content)
+            ? content.map(part => part.text || '').join('')
+            : '';
+        if (!full) throw new Error('The API returned no assistant message.');
+        targetEl.innerHTML = marked.parse(full);
+        state.aiHistory.push({ role: 'assistant', content: full });
+        return;
+      }
+
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let full = '';
+      let buffer = '';
+      
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop();
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed.startsWith('data:')) continue;
+          const dataStr = trimmed.replace('data:', '').trim();
+          if (dataStr === '[DONE]') break;
+          
+          try {
+            const json = JSON.parse(dataStr);
+            const content = json.choices?.[0]?.delta?.content;
+            const delta = typeof content === 'string'
+              ? content
+              : Array.isArray(content)
+                ? content.map(part => part.text || '').join('')
+                : '';
+            full += delta;
+            targetEl.innerHTML = marked.parse(full);
+            document.getElementById('ai-messages').scrollTop = document.getElementById('ai-messages').scrollHeight;
+          } catch(e) {}
+        }
+      }
+      buffer += decoder.decode();
+      if (buffer.trim().startsWith('data:')) {
+        const dataStr = buffer.trim().replace(/^data:\s*/, '');
+        if (dataStr !== '[DONE]') {
+          try {
+            const json = JSON.parse(dataStr);
+            const content = json.choices?.[0]?.delta?.content;
+            full += typeof content === 'string' ? content : '';
+            targetEl.innerHTML = marked.parse(full);
+          } catch {}
+        }
+      }
+      state.aiHistory.push({ role: 'assistant', content: full });
+    }
+
+    async function streamGemini(prompt, apiKey, targetEl, attachment) {
+      let parts = [{ text: prompt || "Analyze this screenshot." }];
+      if (attachment) {
+        const base64Data = attachment.split(',')[1];
+        const mimeType = attachment.split(';')[0].replace('data:', '');
+        parts.push({
+          inline_data: { mime_type: mimeType, data: base64Data }
+        });
+      }
+
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:streamGenerateContent?alt=sse&key=${encodeURIComponent(apiKey)}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts }] })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const reader = res.body.getReader();
+      const decoder = new TextDecoder();
+      let full = '';
+      let buffer = '';
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split(/\r?\n/);
+        buffer = lines.pop();
+        for (const line of lines.filter(l => l.trim().startsWith('data:'))) {
+          try {
+            const json = JSON.parse(line.replace(/^data:\s*/, ''));
+            full += json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+            targetEl.innerHTML = marked.parse(full);
+            document.getElementById('ai-messages').scrollTop = document.getElementById('ai-messages').scrollHeight;
+          } catch(e) {}
+        }
+      }
+      buffer += decoder.decode();
+      if (buffer.trim().startsWith('data:')) {
+        try {
+          const json = JSON.parse(buffer.trim().replace(/^data:\s*/, ''));
+          full += json.candidates?.[0]?.content?.parts?.[0]?.text || '';
+          targetEl.innerHTML = marked.parse(full);
+        } catch(e) {}
+      }
+      state.aiHistory.push({ role: 'assistant', content: full });
+    }
+
+    function appendAiMessage(role, html) {
+      const box = document.getElementById('ai-messages');
+      const div = document.createElement('div');
+      div.className = 'ai-msg';
+      div.innerHTML = `<div class="ai-avatar ${role==='bot'?'bot':''}">${role==='bot'?'AI':'YOU'}</div><div class="ai-content">${role==='user'?html:html}</div>`;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+      return div.querySelector('.ai-content');
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
